@@ -9,7 +9,7 @@ Momentum rotation bot for Solana hourly bars: ranks 7 symbols by blended 6h/12h 
 ## Run it
 
 ```sh
-python3 main.py
+node main.ts
 ```
 
 ---
