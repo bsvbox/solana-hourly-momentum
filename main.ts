@@ -33,24 +33,24 @@ await runBars({
     }
     if (scores.size === 0) return [];
     const ranked = [...scores.keys()].sort((a, b) => (scores.get(b) ?? 0) - (scores.get(a) ?? 0));
-    const positive = ranked.filter((s) => (scores.get(s) ?? 0) > 0);
+    const positive = ranked.filter((s) => (scores.get(s) ?? 0) > 0.002);
     const targets = new Map<string, number>();
     if (positive.length > 0) {
-      for (const sym of positive.slice(0, 3)) targets.set(sym, 0.20);
+      for (const sym of positive.slice(0, 2)) targets.set(sym, 0.24);
     } else {
-      targets.set(ranked[0], 0.15);
+      targets.set(ranked[0], 0.12);
     }
     const orders: any[] = [];
     for (const [sym, held] of state.positions) {
       if (held.qty <= 0n) continue;
       const value = state.value(sym, held.qty);
       const stop = held.cost > 0n && value * 100n < held.cost * 96n;
-      if (stop || (!targets.has(sym) && (scores.get(sym) ?? 0) <= 0)) {
+      if (stop) {
         orders.push({ side: 'sell', symbol: sym, qty: held.qty, max_slippage_bps: 200 });
       }
     }
     if (orders.length > 0) return orders;
-    if (state.seq - lastRebalance < 6 && state.positions.size > 0) return [];
+    if (state.seq - lastRebalance < 12 && state.positions.size > 0) return [];
     lastRebalance = state.seq;
     for (const [sym, held] of state.positions) {
       if (!targets.has(sym) && held.qty > 0n) {
